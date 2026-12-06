@@ -5,6 +5,9 @@ import com.example.garageguide.repository.VehicleRepository;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -21,5 +24,10 @@ public class VehicleController {
     @GetMapping
     public List<Vehicle> getAllVehicles() {
         return vehicleRepository.findAll();
+    }
+
+    @PostMapping
+    public Vehicle createVehicle(@Valid @RequestBody Vehicle vehicle) {
+        return vehicleRepository.save(vehicle);
     }
 }

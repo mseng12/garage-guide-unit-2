@@ -1,0 +1,5 @@
+# IntelliJ settings
+.idea/
+
+# Environment files
+.env

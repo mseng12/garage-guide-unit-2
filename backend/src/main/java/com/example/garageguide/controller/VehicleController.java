@@ -6,13 +6,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.ResponseEntity;
-import java.util.Optional;
+import jakarta.validation.Valid;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/vehicles")
@@ -44,5 +45,26 @@ public class VehicleController {
     @PostMapping
     public Vehicle createVehicle(@Valid @RequestBody Vehicle vehicle) {
         return vehicleRepository.save(vehicle);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Vehicle> updateVehicle(
+            @PathVariable Long id,
+            @Valid @RequestBody Vehicle updatedVehicle) {
+
+        Optional<Vehicle> vehicle = vehicleRepository.findById(id);
+
+        if (vehicle.isPresent()) {
+            Vehicle existingVehicle = vehicle.get();
+
+            existingVehicle.setYear(updatedVehicle.getYear());
+            existingVehicle.setMake(updatedVehicle.getMake());
+            existingVehicle.setModel(updatedVehicle.getModel());
+            existingVehicle.setType(updatedVehicle.getType());
+
+            return ResponseEntity.ok(vehicleRepository.save(existingVehicle));
+        }
+
+        return ResponseEntity.notFound().build();
     }
 }

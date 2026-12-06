@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.ResponseEntity;
@@ -63,6 +64,19 @@ public class VehicleController {
             existingVehicle.setType(updatedVehicle.getType());
 
             return ResponseEntity.ok(vehicleRepository.save(existingVehicle));
+        }
+
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteVehicle(@PathVariable Long id) {
+
+        Optional<Vehicle> vehicle = vehicleRepository.findById(id);
+
+        if (vehicle.isPresent()) {
+            vehicleRepository.deleteById(id);
+            return ResponseEntity.noContent().build();
         }
 
         return ResponseEntity.notFound().build();

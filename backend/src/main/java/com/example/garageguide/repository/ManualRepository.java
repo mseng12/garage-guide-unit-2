@@ -8,4 +8,10 @@ import java.util.List;
 public interface ManualRepository extends JpaRepository<Manual, Long> {
 
     List<Manual> findByVehicleId(Long vehicleId);
+
+    boolean existsByVehicleIdAndManualTypeIgnoreCase(
+            Long vehicleId, String manualType);
+
+    boolean existsByVehicleIdAndManualTypeIgnoreCaseAndIdNot(
+            Long vehicleId, String manualType, Long id);
 }

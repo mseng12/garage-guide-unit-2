@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
 
 import java.util.List;
@@ -67,6 +68,8 @@ public class ManualController {
         return ResponseEntity.notFound().build();
     }
 
+
+
     // POST create a manual
     @PostMapping
     public ResponseEntity<Manual> createManual(
@@ -77,17 +80,31 @@ public class ManualController {
         }
 
         Optional<Vehicle> vehicle =
-                vehicleRepository.findById(manual.getVehicle().getId());
+                vehicleRepository.findById(
+                        manual.getVehicle().getId());
 
         if (vehicle.isPresent()) {
+
+            boolean alreadyExists =
+                    manualRepository
+                            .existsByVehicleIdAndManualTypeIgnoreCase(
+                                    vehicle.get().getId(),
+                                    manual.getManualType());
+
+            if (alreadyExists) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).build();
+            }
+
             manual.setId(null);
             manual.setVehicle(vehicle.get());
 
-            return ResponseEntity.ok(manualRepository.save(manual));
+            return ResponseEntity.ok(
+                    manualRepository.save(manual));
         }
 
         return ResponseEntity.notFound().build();
     }
+
 
     // PUT update an existing manual
     @PutMapping("/{id}")
@@ -113,6 +130,17 @@ public class ManualController {
             return ResponseEntity.notFound().build();
         }
 
+        boolean alreadyExists =
+                manualRepository
+                        .existsByVehicleIdAndManualTypeIgnoreCaseAndIdNot(
+                                vehicle.get().getId(),
+                                updatedManual.getManualType(),
+                                id);
+
+        if (alreadyExists) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+
         Manual existingManual = manual.get();
 
         existingManual.setManualType(updatedManual.getManualType());
@@ -122,6 +150,7 @@ public class ManualController {
         return ResponseEntity.ok(
                 manualRepository.save(existingManual));
     }
+
 
     // DELETE an existing manual
     @DeleteMapping("/{id}")

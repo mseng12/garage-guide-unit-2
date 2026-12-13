@@ -1,0 +1,9 @@
+# IntelliJ settings
+.idea/
+
+# Environment files
+.env
+
+# Local Postman workspace files
+.postman/
+postman/

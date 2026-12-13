@@ -68,6 +68,8 @@ public class VehicleController {
         if (alreadyExists) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
+        
+        vehicle.setId(null);
 
         return ResponseEntity.ok(vehicleRepository.save(vehicle));
     }

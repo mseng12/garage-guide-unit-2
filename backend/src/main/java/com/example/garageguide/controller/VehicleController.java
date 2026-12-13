@@ -51,11 +51,28 @@ public class VehicleController {
         return ResponseEntity.notFound().build();
     }
 
+
     // POST create a vehicle
     @PostMapping
-    public Vehicle createVehicle(@Valid @RequestBody Vehicle vehicle) {
-        return vehicleRepository.save(vehicle);
+    public ResponseEntity<Vehicle> createVehicle(
+            @Valid @RequestBody Vehicle vehicle) {
+
+        boolean alreadyExists =
+                vehicleRepository
+                        .existsByYearAndMakeIgnoreCaseAndModelIgnoreCaseAndTypeIgnoreCase(
+                                vehicle.getYear(),
+                                vehicle.getMake(),
+                                vehicle.getModel(),
+                                vehicle.getType());
+
+        if (alreadyExists) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+
+        return ResponseEntity.ok(vehicleRepository.save(vehicle));
     }
+
+
 
     // PUT update an existing vehicle
     @PutMapping("/{id}")
@@ -66,6 +83,19 @@ public class VehicleController {
         Optional<Vehicle> vehicle = vehicleRepository.findById(id);
 
         if (vehicle.isPresent()) {
+
+            boolean alreadyExists =
+                    vehicleRepository
+                            .existsByYearAndMakeIgnoreCaseAndModelIgnoreCaseAndTypeIgnoreCaseAndIdNot(
+                                    updatedVehicle.getYear(),
+                                    updatedVehicle.getMake(),
+                                    updatedVehicle.getModel(),
+                                    updatedVehicle.getType(),
+                                    id);
+
+            if (alreadyExists) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).build();
+            }
 
             Vehicle existingVehicle = vehicle.get();
 
@@ -80,6 +110,7 @@ public class VehicleController {
 
         return ResponseEntity.notFound().build();
     }
+
 
     // DELETE an existing vehicle
     @DeleteMapping("/{id}")

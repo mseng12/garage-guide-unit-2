@@ -13,27 +13,65 @@ function App() {
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [selectedYear, setSelectedYear] = useState("All");
+  const [manuals, setManuals] = useState([]);
 
   // Retrieve vehicles from the Spring Boot API
- useEffect(() => {
-  fetch("http://localhost:8080/api/vehicles")
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("Failed to retrieve vehicles");
-      }
+  useEffect(() => {
+    fetch("http://localhost:8080/api/vehicles")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to retrieve vehicles");
+        }
 
-      return response.json();
-    })
-    .then((data) => {
-      setVehicles(data);
-    })
-    .catch((error) => {
-      console.error("Error fetching vehicles:", error);
-    });
-}, []);
+        return response.json();
+      })
+      .then((data) => {
+        setVehicles(data);
+      })
+      .catch((error) => {
+        console.error("Error fetching vehicles:", error);
+      });
+  }, []);
+
+  // Retrieve manuals for the selected vehicle
+  useEffect(() => {
+    if (!selectedVehicle) {
+      return;
+    }
+
+    let ignore = false;
+
+    fetch(`http://localhost:8080/api/manuals/vehicle/${selectedVehicle.id}`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to retrieve manuals");
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        if (!ignore) {
+          setManuals(data);
+        }
+      })
+      .catch((error) => {
+        if (!ignore) {
+          console.error("Error fetching manuals:", error);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [selectedVehicle]);
+
+  // Only display manuals belonging to the selected vehicle
+  const selectedManuals = manuals.filter(
+    (manual) => manual.vehicle.id === selectedVehicle?.id
+  );
 
   // Filter vehicles by search text, vehicle type, and selected year
-  const filteredVehicles = vehicles.filter((vehicle) => { 
+  const filteredVehicles = vehicles.filter((vehicle) => {
     const searchText = searchTerm.toLowerCase();
 
     const matchesSearch =
@@ -88,6 +126,7 @@ function App() {
               filteredVehicles={filteredVehicles}
               selectedVehicle={selectedVehicle}
               setSelectedVehicle={setSelectedVehicle}
+              manuals={selectedManuals}
               addToFavorites={addToFavorites}
             />
           }
@@ -111,7 +150,7 @@ function App() {
       </Routes>
 
       <Footer />
-    
+
     </main>
   );
 }

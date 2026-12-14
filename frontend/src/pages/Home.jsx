@@ -11,6 +11,7 @@ function Home({
   filteredVehicles,
   selectedVehicle,
   setSelectedVehicle,
+  manuals,
   addToFavorites,
 }) {
   return (
@@ -23,7 +24,7 @@ function Home({
         src={coverLogo}
         alt="Garage Guide logo with a car and motorcycle inside a garage"
         className="cover-logo"
-/>
+      />
       <div className="search-section">
         <label htmlFor="vehicleSearch">Search vehicles:</label>
 
@@ -75,28 +76,20 @@ function Home({
 
           <h3>Manuals</h3>
 
-          {selectedVehicle.ownersManualUrl ? (
-            <a
-              href={selectedVehicle.ownersManualUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Owner's Manual
-            </a>
+          {manuals.length > 0 ? (
+            manuals.map((manual) => (
+              <p key={manual.id}>
+                <a
+                  href={manual.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {manual.manualType}
+                </a>
+              </p>
+            ))
           ) : (
-            <p>Owner's Manual not currently available</p>
-          )}
-
-          {selectedVehicle.serviceManualUrl ? (
-            <a
-              href={selectedVehicle.serviceManualUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Service Manual
-            </a>
-          ) : (
-            <p>Service manual not currently available.</p>
+            <p>No manuals currently available.</p>
           )}
         </section>
       )}

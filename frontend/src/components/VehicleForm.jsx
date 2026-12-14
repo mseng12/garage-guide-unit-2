@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 function VehicleForm({
     onAddVehicle,
@@ -8,35 +8,30 @@ function VehicleForm({
     onUpdateVehicle,
     onCancelEdit,
     isSubmitting,
-    setIsSubmitting
+    setIsSubmitting,
+    vehicleFormBlocked,
+    successMessage,
+    setSuccessMessage
 }) {
 
-    const [year, setYear] = useState("");
-    const [make, setMake] = useState("");
-    const [model, setModel] = useState("");
-    const [type, setType] = useState("Car");
+    const [year, setYear] = useState(
+        editingVehicle ? String(editingVehicle.year) : ""
+    );
+
+    const [make, setMake] = useState(
+        editingVehicle ? editingVehicle.make : ""
+    );
+
+    const [model, setModel] = useState(
+        editingVehicle ? editingVehicle.model : ""
+    );
+
+    const [type, setType] = useState(
+        editingVehicle ? editingVehicle.type : "Car"
+    );
     const [formError, setFormError] = useState("");
-    const [successMessage, setSuccessMessage] = useState("");
-    const formDisabled = isSubmitting || vehiclesLoading || Boolean(vehiclesError);
-    const isEditing = editingVehicle !== null;
 
-    // Populate form fields when a vehicle is selected for editing
-    useEffect(() => {
-        if (editingVehicle) {
-            setYear(String(editingVehicle.year));
-            setMake(editingVehicle.make);
-            setModel(editingVehicle.model);
-            setType(editingVehicle.type);
-
-            setFormError("");
-            setSuccessMessage("");
-        } else {
-            setYear("");
-            setMake("");
-            setModel("");
-            setType("Car");
-        }
-    }, [editingVehicle]);
+    const formDisabled = isSubmitting || vehiclesLoading || Boolean(vehiclesError) || vehicleFormBlocked; const isEditing = editingVehicle !== null;
 
     // Handle vehicle form submission
     function handleSubmit(event) {
@@ -114,6 +109,10 @@ function VehicleForm({
 
         <section className="vehicle-form">
             <h2>{isEditing ? "Edit Vehicle" : "Add New Vehicle"}</h2>
+
+            {vehicleFormBlocked && (
+                <p> Confirm or cancel vehicle deletion before adding or editing vehicles.</p>
+            )}
 
             {vehiclesLoading && <p>Waiting for vehicles to load...</p>}
 

@@ -13,6 +13,10 @@ function App() {
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [editingVehicle, setEditingVehicle] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deletingVehicle, setDeletingVehicle] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleteSuccess, setDeleteSuccess] = useState("");
   const [favorites, setFavorites] = useState([]);
   const [selectedYear, setSelectedYear] = useState("All");
   const [manuals, setManuals] = useState([]);
@@ -20,6 +24,17 @@ function App() {
   const [vehiclesError, setVehiclesError] = useState("");
   const [manualsLoading, setManualsLoading] = useState(false);
   const [manualsError, setManualsError] = useState("");
+
+  // Determine whether vehicle deletion is unavailable
+  const deletionDisabled =
+    isSubmitting ||
+    isDeleting ||
+    Boolean(editingVehicle) ||
+    Boolean(deletingVehicle);
+
+  // Prevent creation and editing while deletion is pending
+  const vehicleFormBlocked =
+    isDeleting || Boolean(deletingVehicle);
 
   // Retrieve vehicles from the Spring Boot API
   useEffect(() => {
@@ -56,18 +71,18 @@ function App() {
   }, []);
 
   // Retrieve manuals for the selected vehicle
+  const selectedVehicleId = selectedVehicle?.id;
+
   useEffect(() => {
-    if (!selectedVehicle) {
+    if (!selectedVehicleId) {
       return;
     }
 
     let ignore = false;
 
-    setManualsLoading(true);
-    setManualsError("");
-    setManuals([]);
-
-    fetch(`http://localhost:8080/api/manuals/vehicle/${selectedVehicle.id}`)
+    fetch(
+      `http://localhost:8080/api/manuals/vehicle/${selectedVehicleId}`
+    )
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to retrieve manuals");
@@ -95,7 +110,7 @@ function App() {
     return () => {
       ignore = true;
     };
-  }, [selectedVehicle]);
+  }, [selectedVehicleId]);
 
   // Only display manuals belonging to the selected vehicle
   const selectedManuals = manuals.filter(
@@ -113,6 +128,13 @@ function App() {
 
   availableYears.sort((a, b) => a - b);
 
+  // Determine the valid selected year
+  const validSelectedYear =
+    selectedYear === "All" ||
+      availableYears.includes(Number(selectedYear))
+      ? selectedYear
+      : "All";
+
   // Filter vehicles by search text, vehicle type, and selected year
   const filteredVehicles = vehicles.filter((vehicle) => {
     const searchText = searchTerm.toLowerCase();
@@ -125,11 +147,23 @@ function App() {
       selectedType === "All" || vehicle.type === selectedType;
 
     const matchesYear =
-      selectedYear === "All" ||
-      vehicle.year === Number(selectedYear);
+      validSelectedYear === "All" ||
+      vehicle.year === Number(validSelectedYear);
 
     return matchesSearch && matchesType && matchesYear;
   });
+
+  // Select a vehicle and prepare its manual state
+  function selectVehicle(vehicle) {
+    if (selectedVehicle?.id === vehicle?.id) {
+      return;
+    }
+
+    setSelectedVehicle(vehicle);
+    setManuals([]);
+    setManualsError("");
+    setManualsLoading(Boolean(vehicle));
+  }
 
   // Add a vehicle to favorites only if it is not already saved 
   function addToFavorites(vehicle) {
@@ -174,7 +208,7 @@ function App() {
 
   // Select a vehicle to edit
   function startEditingVehicle(vehicle) {
-    if (isSubmitting) {
+    if (isSubmitting || vehicleFormBlocked) {
       return;
     }
 
@@ -240,6 +274,100 @@ function App() {
       });
   }
 
+  // Select a vehicle for deletion
+  function startDeletingVehicle(vehicle) {
+    if (deletionDisabled) {
+      return;
+    }
+
+    setDeleteError("");
+    setDeleteSuccess("");
+    setDeletingVehicle(vehicle);
+  }
+
+  // Cancel vehicle deletion
+  function cancelDeletingVehicle() {
+    if (isDeleting) {
+      return;
+    }
+
+    setDeletingVehicle(null);
+    setDeleteError("");
+  }
+
+  // Delete an existing vehicle using the Spring Boot API
+  function deleteVehicle(vehicleId) {
+    return fetch(`http://localhost:8080/api/vehicles/${vehicleId}`, {
+      method: "DELETE"
+    })
+      .then((response) => {
+        if (response.status === 409) {
+          throw new Error(
+            "Cannot delete a vehicle with associated manuals."
+          );
+        }
+
+        if (response.status === 404) {
+          throw new Error("Vehicle not found.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to delete vehicle.");
+        }
+      })
+
+      .then(() => {
+        // Remove the vehicle from the main vehicle list
+        setVehicles((previousVehicles) =>
+          previousVehicles.filter(
+            (vehicle) => vehicle.id !== vehicleId
+          )
+        );
+
+        // Remove the vehicle from favorites if it exists
+        setFavorites((previousFavorites) =>
+          previousFavorites.filter(
+            (favorite) => favorite.id !== vehicleId
+          )
+        );
+
+        // Clear the selected vehicle if it was deleted
+        setSelectedVehicle((previousSelectedVehicle) =>
+          previousSelectedVehicle?.id === vehicleId
+            ? null
+            : previousSelectedVehicle
+        );
+      });
+  }
+
+  // Confirm the selected vehicle deletion
+  function confirmDeletingVehicle() {
+    if (
+      !deletingVehicle ||
+      isDeleting ||
+      isSubmitting ||
+      editingVehicle
+    ) {
+      return;
+    }
+
+    setDeleteError("");
+    setDeleteSuccess("");
+    setIsDeleting(true);
+
+    deleteVehicle(deletingVehicle.id)
+      .then(() => {
+        setDeleteSuccess("Vehicle deleted successfully!");
+        setDeletingVehicle(null);
+      })
+      .catch((error) => {
+        setDeleteError(error.message);
+      })
+      .finally(() => {
+        setIsDeleting(false);
+      });
+  }
+
   // Remove a vehicle from favorites using its id
   function removeFromFavorites(vehicleId) {
     const updatedFavorites = favorites.filter(
@@ -262,17 +390,17 @@ function App() {
               setSearchTerm={setSearchTerm}
               selectedType={selectedType}
               setSelectedType={setSelectedType}
-              selectedYear={selectedYear}
+              selectedYear={validSelectedYear}
               setSelectedYear={setSelectedYear}
               availableYears={availableYears}
               filteredVehicles={filteredVehicles}
               vehiclesLoading={vehiclesLoading}
               vehiclesError={vehiclesError}
               selectedVehicle={selectedVehicle}
-              setSelectedVehicle={setSelectedVehicle}
+              setSelectedVehicle={selectVehicle}
               manuals={selectedManuals}
-              manualsLoading={manualsLoading}
-              manualsError={manualsError}
+              manualsLoading={Boolean(selectedVehicle) && manualsLoading}
+              manualsError={selectedVehicle ? manualsError : ""}
               addToFavorites={addToFavorites}
               addVehicle={addVehicle}
               editingVehicle={editingVehicle}
@@ -281,6 +409,15 @@ function App() {
               updateVehicle={updateVehicle}
               isSubmitting={isSubmitting}
               setIsSubmitting={setIsSubmitting}
+              deletingVehicle={deletingVehicle}
+              isDeleting={isDeleting}
+              deleteError={deleteError}
+              deleteSuccess={deleteSuccess}
+              startDeletingVehicle={startDeletingVehicle}
+              cancelDeletingVehicle={cancelDeletingVehicle}
+              deletionDisabled={deletionDisabled}
+              confirmDeletingVehicle={confirmDeletingVehicle}
+              vehicleFormBlocked={vehicleFormBlocked}
             />
           }
         />
@@ -290,7 +427,7 @@ function App() {
           element={
             <Favorites
               favorites={favorites}
-              setSelectedVehicle={setSelectedVehicle}
+              setSelectedVehicle={selectedVehicle}
               removeFromFavorites={removeFromFavorites}
             />
           }

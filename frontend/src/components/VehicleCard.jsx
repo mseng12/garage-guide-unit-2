@@ -1,4 +1,4 @@
-function VehicleCard({ vehicle, onView, onFavorite, onEdit, isSubmitting }) {
+function VehicleCard({ vehicle, onView, onFavorite, onEdit, isSubmitting, onDelete, deletionDisabled }) {
     return (
         <article className="vehicle-card">
             <h2>
@@ -21,6 +21,16 @@ function VehicleCard({ vehicle, onView, onFavorite, onEdit, isSubmitting }) {
                     disabled={isSubmitting}
                 >
                     Edit Vehicle
+                </button>
+            )}
+
+            {onDelete && (
+                <button
+                    type="button"
+                    onClick={() => onDelete(vehicle)}
+                    disabled={isSubmitting || deletionDisabled}
+                >
+                    Delete Vehicle
                 </button>
             )}
 

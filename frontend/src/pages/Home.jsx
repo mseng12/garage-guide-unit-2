@@ -26,6 +26,15 @@ function Home({
   updateVehicle,
   isSubmitting,
   setIsSubmitting,
+  deletingVehicle,
+  isDeleting,
+  deleteError,
+  deleteSuccess,
+  startDeletingVehicle,
+  cancelDeletingVehicle,
+  deletionDisabled,
+  confirmDeletingVehicle,
+  vehicleFormBlocked,
 }) {
 
   return (
@@ -41,6 +50,7 @@ function Home({
       />
 
       <VehicleForm
+        key={editingVehicle ? editingVehicle.id : "add"}
         onAddVehicle={addVehicle}
         vehiclesLoading={vehiclesLoading}
         vehiclesError={vehiclesError}
@@ -49,7 +59,47 @@ function Home({
         onCancelEdit={cancelEditingVehicle}
         isSubmitting={isSubmitting}
         setIsSubmitting={setIsSubmitting}
+        vehicleFormBlocked={vehicleFormBlocked}
       />
+
+      {deleteError && (
+        <p role="alert">{deleteError}</p>
+      )}
+
+      {deleteSuccess && (
+        <p role="status">{deleteSuccess}</p>
+      )}
+
+      {deletingVehicle && (
+        <section className="delete-confirmation">
+          <h2>Confirm Vehicle Deletion</h2>
+
+          <p>
+            Are you sure you want to delete the{" "}
+            {deletingVehicle.year}{" "}
+            {deletingVehicle.make}{" "}
+            {deletingVehicle.model}?
+          </p>
+
+          <p>This action cannot be undone.</p>
+
+          <button
+            type="button"
+            onClick={confirmDeletingVehicle}
+            disabled={isDeleting || isSubmitting || Boolean(editingVehicle)}
+          >
+            {isDeleting ? "Deleting Vehicle..." : "Confirm Delete"}
+          </button>
+
+          <button
+            type="button"
+            onClick={cancelDeletingVehicle}
+            disabled={isDeleting}
+          >
+            Cancel
+          </button>
+        </section>
+      )}
 
       <div className="search-section">
         <label htmlFor="vehicleSearch">Search vehicles:</label>
@@ -77,15 +127,24 @@ function Home({
       </select>
 
       <div className="filter-buttons">
-        <button onClick={() => setSelectedType("All")}>
+        <button
+          onClick={() => setSelectedType("All")}
+          aria-pressed={selectedType === "All"}
+        >
           All
         </button>
 
-        <button onClick={() => setSelectedType("Car")}>
+        <button
+          onClick={() => setSelectedType("Car")}
+          aria-pressed={selectedType === "Car"}
+        >
           Cars
         </button>
 
-        <button onClick={() => setSelectedType("Motorcycle")}>
+        <button
+          onClick={() => setSelectedType("Motorcycle")}
+          aria-pressed={selectedType === "Motorcycle"}
+        >
           Motorcycles
         </button>
       </div>
@@ -137,7 +196,9 @@ function Home({
               onView={() => setSelectedVehicle(vehicle)}
               onFavorite={addToFavorites}
               onEdit={startEditingVehicle}
-              isSubmitting={isSubmitting}
+              isSubmitting={isSubmitting || vehicleFormBlocked}
+              onDelete={startDeletingVehicle}
+              deletionDisabled={deletionDisabled}
             />
           ))}
         </section>

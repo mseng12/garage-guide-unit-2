@@ -15,6 +15,8 @@ function Home({
   selectedVehicle,
   setSelectedVehicle,
   manuals,
+  manualsLoading,
+  manualsError,
   addToFavorites,
 }) {
   return (
@@ -79,7 +81,11 @@ function Home({
 
           <h3>Manuals</h3>
 
-          {manuals.length > 0 ? (
+          {manualsLoading ? (
+            <p>Loading manuals...</p>
+          ) : manualsError ? (
+            <p role="alert">{manualsError}</p>
+          ) : manuals.length > 0 ? (
             manuals.map((manual) => (
               <p key={manual.id}>
                 <a

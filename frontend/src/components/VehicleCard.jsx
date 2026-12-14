@@ -1,4 +1,4 @@
-function VehicleCard({ vehicle, onView, onFavorite }) {
+function VehicleCard({ vehicle, onView, onFavorite, onEdit, isSubmitting }) {
     return (
         <article className="vehicle-card">
             <h2>
@@ -14,6 +14,16 @@ function VehicleCard({ vehicle, onView, onFavorite }) {
             <button onClick={() => onFavorite(vehicle)}>
                 Add to Favorites
             </button>
+
+            {onEdit && (
+                <button
+                    onClick={() => onEdit(vehicle)}
+                    disabled={isSubmitting}
+                >
+                    Edit Vehicle
+                </button>
+            )}
+
         </article>
     );
 }

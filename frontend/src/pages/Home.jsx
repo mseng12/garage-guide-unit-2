@@ -20,7 +20,14 @@ function Home({
   manualsError,
   addToFavorites,
   addVehicle,
+  editingVehicle,
+  startEditingVehicle,
+  cancelEditingVehicle,
+  updateVehicle,
+  isSubmitting,
+  setIsSubmitting,
 }) {
+
   return (
     <>
       <p className="intro-text">
@@ -37,6 +44,11 @@ function Home({
         onAddVehicle={addVehicle}
         vehiclesLoading={vehiclesLoading}
         vehiclesError={vehiclesError}
+        editingVehicle={editingVehicle}
+        onUpdateVehicle={updateVehicle}
+        onCancelEdit={cancelEditingVehicle}
+        isSubmitting={isSubmitting}
+        setIsSubmitting={setIsSubmitting}
       />
 
       <div className="search-section">
@@ -124,6 +136,8 @@ function Home({
               vehicle={vehicle}
               onView={() => setSelectedVehicle(vehicle)}
               onFavorite={addToFavorites}
+              onEdit={startEditingVehicle}
+              isSubmitting={isSubmitting}
             />
           ))}
         </section>

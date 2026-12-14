@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function VehicleForm({
     onAddVehicle,
     vehiclesLoading,
-    vehiclesError
+    vehiclesError,
+    editingVehicle,
+    onUpdateVehicle,
+    onCancelEdit,
+    isSubmitting,
+    setIsSubmitting
 }) {
 
     const [year, setYear] = useState("");
@@ -11,10 +16,27 @@ function VehicleForm({
     const [model, setModel] = useState("");
     const [type, setType] = useState("Car");
     const [formError, setFormError] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
-    const formDisabled =
-        isSubmitting || vehiclesLoading || Boolean(vehiclesError);
+    const formDisabled = isSubmitting || vehiclesLoading || Boolean(vehiclesError);
+    const isEditing = editingVehicle !== null;
+
+    // Populate form fields when a vehicle is selected for editing
+    useEffect(() => {
+        if (editingVehicle) {
+            setYear(String(editingVehicle.year));
+            setMake(editingVehicle.make);
+            setModel(editingVehicle.model);
+            setType(editingVehicle.type);
+
+            setFormError("");
+            setSuccessMessage("");
+        } else {
+            setYear("");
+            setMake("");
+            setModel("");
+            setType("Car");
+        }
+    }, [editingVehicle]);
 
     // Handle vehicle form submission
     function handleSubmit(event) {
@@ -46,14 +68,26 @@ function VehicleForm({
 
         setIsSubmitting(true);
 
-        onAddVehicle(newVehicle)
-            .then((savedVehicle) => {
-                setSuccessMessage("Vehicle added successfully!");
+        const request = isEditing
+            ? onUpdateVehicle(editingVehicle.id, newVehicle)
+            : onAddVehicle(newVehicle);
 
-                setYear("");
-                setMake("");
-                setModel("");
-                setType("Car");
+        request
+            .then((savedVehicle) => {
+                setSuccessMessage(
+                    isEditing
+                        ? "Vehicle updated successfully!"
+                        : "Vehicle added successfully!"
+                );
+
+                if (isEditing) {
+                    onCancelEdit();
+                } else {
+                    setYear("");
+                    setMake("");
+                    setModel("");
+                    setType("Car");
+                }
 
                 console.log("Saved vehicle:", savedVehicle);
             })
@@ -65,14 +99,26 @@ function VehicleForm({
             });
     }
 
+    // Cancel editing and clear form messages
+    function handleCancel() {
+        if (isSubmitting) {
+            return;
+        }
+
+        setFormError("");
+        setSuccessMessage("");
+        onCancelEdit();
+    }
+
     return (
+
         <section className="vehicle-form">
-            <h2>Add New Vehicle</h2>
+            <h2>{isEditing ? "Edit Vehicle" : "Add New Vehicle"}</h2>
 
             {vehiclesLoading && <p>Waiting for vehicles to load...</p>}
 
             {vehiclesError && (
-                <p>Vehicle creation is unavailable. Please reload the page.</p>
+                <p>Vehicle changes are unavailable. Please reload the page.</p>
             )}
 
             {formError && <p role="alert">{formError}</p>}
@@ -128,8 +174,20 @@ function VehicleForm({
                 </div>
 
                 <button type="submit" disabled={formDisabled}>
-                    {isSubmitting ? "Adding Vehicle..." : "Add Vehicle"}
+                    {isSubmitting
+                        ? (isEditing ? "Updating Vehicle..." : "Adding Vehicle...")
+                        : (isEditing ? "Update Vehicle" : "Add Vehicle")}
                 </button>
+
+                {isEditing && (
+                    <button
+                        type="button"
+                        onClick={handleCancel}
+                        disabled={isSubmitting}
+                    >
+                        Cancel
+                    </button>
+                )}
             </form>
         </section>
     );

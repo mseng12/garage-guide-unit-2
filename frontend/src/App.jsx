@@ -11,6 +11,8 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
   const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [editingVehicle, setEditingVehicle] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [favorites, setFavorites] = useState([]);
   const [selectedYear, setSelectedYear] = useState("All");
   const [manuals, setManuals] = useState([]);
@@ -170,6 +172,74 @@ function App() {
       });
   }
 
+  // Select a vehicle to edit
+  function startEditingVehicle(vehicle) {
+    if (isSubmitting) {
+      return;
+    }
+
+    setEditingVehicle(vehicle);
+  }
+
+  // Cancel vehicle editing
+  function cancelEditingVehicle() {
+    setEditingVehicle(null);
+  }
+
+  // Update an existing vehicle using the Spring Boot API
+  function updateVehicle(vehicleId, updatedVehicle) {
+    return fetch(`http://localhost:8080/api/vehicles/${vehicleId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(updatedVehicle)
+    })
+      .then((response) => {
+        if (response.status === 409) {
+          throw new Error("This vehicle already exists.");
+        }
+
+        if (response.status === 404) {
+          throw new Error("Vehicle not found.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to update vehicle.");
+        }
+
+        return response.json();
+      })
+      .then((savedVehicle) => {
+        // Update the main vehicle list
+        setVehicles((previousVehicles) =>
+          previousVehicles.map((vehicle) =>
+            vehicle.id === savedVehicle.id
+              ? savedVehicle
+              : vehicle
+          )
+        );
+
+        // Update the vehicle in favorites if it exists
+        setFavorites((previousFavorites) =>
+          previousFavorites.map((favorite) =>
+            favorite.id === savedVehicle.id
+              ? savedVehicle
+              : favorite
+          )
+        );
+
+        // Update the selected vehicle if it matches
+        setSelectedVehicle((previousSelectedVehicle) =>
+          previousSelectedVehicle?.id === savedVehicle.id
+            ? savedVehicle
+            : previousSelectedVehicle
+        );
+
+        return savedVehicle;
+      });
+  }
+
   // Remove a vehicle from favorites using its id
   function removeFromFavorites(vehicleId) {
     const updatedFavorites = favorites.filter(
@@ -205,6 +275,12 @@ function App() {
               manualsError={manualsError}
               addToFavorites={addToFavorites}
               addVehicle={addVehicle}
+              editingVehicle={editingVehicle}
+              startEditingVehicle={startEditingVehicle}
+              cancelEditingVehicle={cancelEditingVehicle}
+              updateVehicle={updateVehicle}
+              isSubmitting={isSubmitting}
+              setIsSubmitting={setIsSubmitting}
             />
           }
         />

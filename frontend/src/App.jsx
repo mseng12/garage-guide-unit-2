@@ -14,9 +14,13 @@ function App() {
   const [favorites, setFavorites] = useState([]);
   const [selectedYear, setSelectedYear] = useState("All");
   const [manuals, setManuals] = useState([]);
+  const [vehiclesLoading, setVehiclesLoading] = useState(true);
+  const [vehiclesError, setVehiclesError] = useState("");
 
   // Retrieve vehicles from the Spring Boot API
   useEffect(() => {
+    let ignore = false;
+
     fetch("http://localhost:8080/api/vehicles")
       .then((response) => {
         if (!response.ok) {
@@ -26,11 +30,25 @@ function App() {
         return response.json();
       })
       .then((data) => {
-        setVehicles(data);
+        if (!ignore) {
+          setVehicles(data);
+        }
       })
       .catch((error) => {
-        console.error("Error fetching vehicles:", error);
+        if (!ignore) {
+          setVehiclesError("Unable to retrieve vehicles.");
+          console.error("Error fetching vehicles:", error);
+        }
+      })
+      .finally(() => {
+        if (!ignore) {
+          setVehiclesLoading(false);
+        }
       });
+
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   // Retrieve manuals for the selected vehicle
@@ -136,6 +154,8 @@ function App() {
               setSelectedYear={setSelectedYear}
               availableYears={availableYears}
               filteredVehicles={filteredVehicles}
+              vehiclesLoading={vehiclesLoading}
+              vehiclesError={vehiclesError}
               selectedVehicle={selectedVehicle}
               setSelectedVehicle={setSelectedVehicle}
               manuals={selectedManuals}

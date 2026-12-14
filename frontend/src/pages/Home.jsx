@@ -10,6 +10,8 @@ function Home({
   setSelectedYear,
   availableYears,
   filteredVehicles,
+  vehiclesLoading,
+  vehiclesError,
   selectedVehicle,
   setSelectedVehicle,
   manuals,
@@ -95,7 +97,11 @@ function Home({
         </section>
       )}
 
-      {filteredVehicles.length > 0 ? (
+      {vehiclesLoading ? (
+        <p>Loading vehicles...</p>
+      ) : vehiclesError ? (
+        <p role="alert">{vehiclesError}</p>
+      ) : filteredVehicles.length > 0 ? (
         <section className="vehicle-grid">
           {filteredVehicles.map((vehicle) => (
             <VehicleCard

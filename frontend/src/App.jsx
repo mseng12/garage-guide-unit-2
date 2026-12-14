@@ -140,6 +140,36 @@ function App() {
     }
   }
 
+  // Create a new vehicle using the Spring Boot API
+  function addVehicle(newVehicle) {
+    return fetch("http://localhost:8080/api/vehicles", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(newVehicle)
+    })
+      .then((response) => {
+        if (response.status === 409) {
+          throw new Error("This vehicle already exists.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to add vehicle.");
+        }
+
+        return response.json();
+      })
+      .then((savedVehicle) => {
+        setVehicles((previousVehicles) => [
+          ...previousVehicles,
+          savedVehicle
+        ]);
+
+        return savedVehicle;
+      });
+  }
+
   // Remove a vehicle from favorites using its id
   function removeFromFavorites(vehicleId) {
     const updatedFavorites = favorites.filter(
@@ -174,6 +204,7 @@ function App() {
               manualsLoading={manualsLoading}
               manualsError={manualsError}
               addToFavorites={addToFavorites}
+              addVehicle={addVehicle}
             />
           }
         />

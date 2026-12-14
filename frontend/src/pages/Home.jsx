@@ -19,6 +19,7 @@ function Home({
   manualsLoading,
   manualsError,
   addToFavorites,
+  addVehicle,
 }) {
   return (
     <>
@@ -32,7 +33,11 @@ function Home({
         className="cover-logo"
       />
 
-      <VehicleForm />
+      <VehicleForm
+        onAddVehicle={addVehicle}
+        vehiclesLoading={vehiclesLoading}
+        vehiclesError={vehiclesError}
+      />
 
       <div className="search-section">
         <label htmlFor="vehicleSearch">Search vehicles:</label>

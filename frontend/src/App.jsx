@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
-import vehicles from "./data/vehicles";
 import Header from "./components/Header";
 import Home from "./pages/Home";
 import Favorites from "./pages/Favorites";
@@ -8,11 +7,30 @@ import About from "./pages/About";
 import Footer from "./components/Footer";
 
 function App() {
+  const [vehicles, setVehicles] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [selectedYear, setSelectedYear] = useState("All");
+
+  // Retrieve vehicles from the Spring Boot API
+ useEffect(() => {
+  fetch("http://localhost:8080/api/vehicles")
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Failed to retrieve vehicles");
+      }
+
+      return response.json();
+    })
+    .then((data) => {
+      setVehicles(data);
+    })
+    .catch((error) => {
+      console.error("Error fetching vehicles:", error);
+    });
+}, []);
 
   // Filter vehicles by search text, vehicle type, and selected year
   const filteredVehicles = vehicles.filter((vehicle) => { 

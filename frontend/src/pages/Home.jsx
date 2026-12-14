@@ -1,5 +1,6 @@
 import VehicleCard from "../components/VehicleCard";
 import coverLogo from "../assets/coverLogo.jpg";
+import VehicleForm from "../components/VehicleForm";
 
 function Home({
   searchTerm,
@@ -30,6 +31,9 @@ function Home({
         alt="Garage Guide logo with a car and motorcycle inside a garage"
         className="cover-logo"
       />
+
+      <VehicleForm />
+
       <div className="search-section">
         <label htmlFor="vehicleSearch">Search vehicles:</label>
 

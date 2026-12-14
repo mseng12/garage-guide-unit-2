@@ -8,6 +8,7 @@ function Home({
   setSelectedType,
   selectedYear,
   setSelectedYear,
+  availableYears,
   filteredVehicles,
   selectedVehicle,
   setSelectedVehicle,
@@ -42,12 +43,12 @@ function Home({
         onChange={(event) => setSelectedYear(event.target.value)}
       >
         <option value="All">All Years</option>
-        <option value="1996">1996</option>
-        <option value="1998">1998</option>
-        <option value="2000">2000</option>
-        <option value="2001">2001</option>
-        <option value="2011">2011</option>
-        <option value="2019">2019</option>
+
+        {availableYears.map((year) => (
+          <option key={year} value={year}>
+            {year}
+          </option>
+        ))}
       </select>
 
       <div className="filter-buttons">

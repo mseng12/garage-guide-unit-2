@@ -70,6 +70,17 @@ function App() {
     (manual) => manual.vehicle.id === selectedVehicle?.id
   );
 
+  // Generate unique year options from database vehicles
+  const availableYears = [];
+
+  for (const vehicle of vehicles) {
+    if (!availableYears.includes(vehicle.year)) {
+      availableYears.push(vehicle.year);
+    }
+  }
+
+  availableYears.sort((a, b) => a - b);
+
   // Filter vehicles by search text, vehicle type, and selected year
   const filteredVehicles = vehicles.filter((vehicle) => {
     const searchText = searchTerm.toLowerCase();
@@ -123,6 +134,7 @@ function App() {
               setSelectedType={setSelectedType}
               selectedYear={selectedYear}
               setSelectedYear={setSelectedYear}
+              availableYears={availableYears}
               filteredVehicles={filteredVehicles}
               selectedVehicle={selectedVehicle}
               setSelectedVehicle={setSelectedVehicle}

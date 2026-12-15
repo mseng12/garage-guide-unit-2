@@ -1,6 +1,7 @@
 import VehicleCard from "../components/VehicleCard";
 import coverLogo from "../assets/coverLogo.jpg";
 import VehicleForm from "../components/VehicleForm";
+import StatusMessage from "../components/StatusMessage";
 
 function Home({
   searchTerm,
@@ -66,13 +67,12 @@ function Home({
         setSuccessMessage={setFormSuccessMessage}
       />
 
-      {deleteError && (
-        <p role="alert">{deleteError}</p>
-      )}
+      <StatusMessage
+        message={deleteError}
+        type="error"
+      />
 
-      {deleteSuccess && (
-        <p role="status">{deleteSuccess}</p>
-      )}
+      <StatusMessage message={deleteSuccess} />
 
       {deletingVehicle && (
         <section className="delete-confirmation">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import StatusMessage from "./StatusMessage";
 
 function VehicleForm({
     onAddVehicle,
@@ -120,8 +121,12 @@ function VehicleForm({
                 <p>Vehicle changes are unavailable. Please reload the page.</p>
             )}
 
-            {formError && <p role="alert">{formError}</p>}
-            {successMessage && <p role="status">{successMessage}</p>}
+            <StatusMessage
+                message={formError}
+                type="error"
+            />
+
+            <StatusMessage message={successMessage} />
 
             <form onSubmit={handleSubmit}>
                 <div>

@@ -7,6 +7,7 @@ import About from "./pages/About";
 import Footer from "./components/Footer";
 import AddVehicle from "./pages/AddVehicle";
 
+
 function App() {
   const [vehicles, setVehicles] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -26,17 +27,29 @@ function App() {
   const [manualsLoading, setManualsLoading] = useState(false);
   const [manualsError, setManualsError] = useState("");
   const [formSuccessMessage, setFormSuccessMessage] = useState("");
+  const [isSavingManual, setIsSavingManual] = useState(false);
+  const [manualSuccess, setManualSuccess] = useState("");
+  const [editingManual, setEditingManual] = useState(null);
+  const [deletingManual, setDeletingManual] = useState(null);
+  const [manualError, setManualError] = useState("");
 
   // Determine whether vehicle deletion is unavailable
   const deletionDisabled =
     isSubmitting ||
     isDeleting ||
+    isSavingManual ||
+    Boolean(editingManual) ||
+    Boolean(deletingManual) ||
     Boolean(editingVehicle) ||
     Boolean(deletingVehicle);
 
   // Prevent creation and editing while deletion is pending
   const vehicleFormBlocked =
-    isDeleting || Boolean(deletingVehicle);
+    isDeleting ||
+    isSavingManual ||
+    Boolean(editingManual) ||
+    Boolean(deletingManual) ||
+    Boolean(deletingVehicle);
 
   // Retrieve vehicles from the Spring Boot API
   useEffect(() => {
@@ -157,9 +170,14 @@ function App() {
 
   // Select a vehicle and prepare its manual state
   function selectVehicle(vehicle) {
-    if (selectedVehicle?.id === vehicle?.id) {
+    if (isSavingManual || selectedVehicle?.id === vehicle?.id) {
       return;
     }
+
+    setEditingManual(null);
+    setDeletingManual(null);
+    setManualError("");
+    setManualSuccess("");
 
     setSelectedVehicle(vehicle);
     setManuals([]);
@@ -176,6 +194,165 @@ function App() {
     if (!alreadyFavorite) {
       setFavorites([...favorites, vehicle]);
     }
+  }
+
+  // Create a new manual using the Spring Boot API
+  function addManual(newManual) {
+    setManualSuccess("");
+    setIsSavingManual(true);
+
+    return fetch("http://localhost:8080/api/manuals", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(newManual)
+    })
+      .then((response) => {
+        if (response.status === 409) {
+          throw new Error("This manual already exists.");
+        }
+
+        if (response.status === 404) {
+          throw new Error("Vehicle not found.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to add manual.");
+        }
+
+        return response.json();
+      })
+      .then((savedManual) => {
+        setManuals((previousManuals) => [
+          ...previousManuals,
+          savedManual
+        ]);
+
+        setManualSuccess("Manual added successfully!");
+
+        return savedManual;
+      })
+      .finally(() => {
+        setIsSavingManual(false);
+      });
+  }
+
+  // Select a manual for editing
+  function startEditingManual(manual) {
+    setManualError("");
+    setManualSuccess("");
+    setEditingManual(manual);
+  }
+
+  // Cancel manual editing
+  function cancelEditingManual() {
+    setEditingManual(null);
+    setManualError("");
+    setManualSuccess("");
+  }
+
+  // Update an existing manual
+  function updateManual(updatedManual) {
+    setManualSuccess("");
+    setIsSavingManual(true);
+
+    return fetch(
+      `http://localhost:8080/api/manuals/${editingManual.id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(updatedManual)
+      }
+    )
+      .then((response) => {
+        if (response.status === 409) {
+          throw new Error("This manual already exists.");
+        }
+
+        if (response.status === 404) {
+          throw new Error("Manual or vehicle not found.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to update manual.");
+        }
+
+        return response.json();
+      })
+      .then((savedManual) => {
+        setManuals((previousManuals) =>
+          previousManuals.map((manual) =>
+            manual.id === savedManual.id
+              ? savedManual
+              : manual
+          )
+        );
+
+        setEditingManual(null);
+        setManualSuccess("Manual updated successfully!");
+      })
+      .finally(() => {
+        setIsSavingManual(false);
+      });
+  }
+
+  // Select a manual for deletion
+  function startDeletingManual(manual) {
+    setManualError("");
+    setManualSuccess("");
+    setDeletingManual(manual);
+  }
+
+  // Cancel manual deletion
+  function cancelDeletingManual() {
+    setDeletingManual(null);
+    setManualError("");
+  }
+
+  // Confirm and delete the selected manual
+  function confirmDeletingManual() {
+    if (!deletingManual || isSavingManual) {
+      return;
+    }
+
+    setManualError("");
+    setManualSuccess("");
+    setIsSavingManual(true);
+
+    fetch(
+      `http://localhost:8080/api/manuals/${deletingManual.id}`,
+      {
+        method: "DELETE"
+      }
+    )
+      .then((response) => {
+        if (response.status === 404) {
+          throw new Error("Manual not found.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to delete manual.");
+        }
+      })
+      .then(() => {
+        setManuals((previousManuals) =>
+          previousManuals.filter(
+            (manual) => manual.id !== deletingManual.id
+          )
+        );
+
+        setDeletingManual(null);
+        setManualSuccess("Manual deleted successfully!");
+      })
+      .catch((error) => {
+        setManualError(error.message);
+      })
+      .finally(() => {
+        setIsSavingManual(false);
+      });
   }
 
   // Create a new vehicle using the Spring Boot API
@@ -422,6 +599,18 @@ function App() {
               vehicleFormBlocked={vehicleFormBlocked}
               formSuccessMessage={formSuccessMessage}
               setFormSuccessMessage={setFormSuccessMessage}
+              addManual={addManual}
+              isSavingManual={isSavingManual}
+              manualSuccess={manualSuccess}
+              editingManual={editingManual}
+              deletingManual={deletingManual}
+              manualError={manualError}
+              startEditingManual={startEditingManual}
+              cancelEditingManual={cancelEditingManual}
+              updateManual={updateManual}
+              startDeletingManual={startDeletingManual}
+              cancelDeletingManual={cancelDeletingManual}
+              confirmDeletingManual={confirmDeletingManual}
             />
           }
         />

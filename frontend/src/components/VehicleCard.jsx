@@ -1,4 +1,14 @@
-function VehicleCard({ vehicle, onView, onFavorite, onEdit, isSubmitting, onDelete, deletionDisabled }) {
+import ActionButton from "./ActionButton";
+
+function VehicleCard({
+    vehicle,
+    onView,
+    onFavorite,
+    onEdit,
+    isSubmitting,
+    onDelete,
+    deletionDisabled
+}) {
     return (
         <article className="vehicle-card">
             <h2>
@@ -7,33 +17,31 @@ function VehicleCard({ vehicle, onView, onFavorite, onEdit, isSubmitting, onDele
 
             <p>{vehicle.type}</p>
 
-            <button onClick={onView}>
+            <ActionButton onClick={onView}>
                 View Vehicle
-            </button>
+            </ActionButton>
 
-            <button onClick={() => onFavorite(vehicle)}>
+            <ActionButton onClick={() => onFavorite(vehicle)}>
                 Add to Favorites
-            </button>
+            </ActionButton>
 
             {onEdit && (
-                <button
+                <ActionButton
                     onClick={() => onEdit(vehicle)}
                     disabled={isSubmitting}
                 >
                     Edit Vehicle
-                </button>
+                </ActionButton>
             )}
 
             {onDelete && (
-                <button
-                    type="button"
+                <ActionButton
                     onClick={() => onDelete(vehicle)}
                     disabled={isSubmitting || deletionDisabled}
                 >
                     Delete Vehicle
-                </button>
+                </ActionButton>
             )}
-
         </article>
     );
 }

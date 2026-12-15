@@ -6,6 +6,7 @@ import com.example.garageguide.model.Vehicle;
 import com.example.garageguide.repository.ManualRepository;
 import com.example.garageguide.repository.VehicleRepository;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/api/manuals")
 public class ManualController {
 

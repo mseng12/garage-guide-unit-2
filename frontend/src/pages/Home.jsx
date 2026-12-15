@@ -2,6 +2,7 @@ import VehicleCard from "../components/VehicleCard";
 import coverLogo from "../assets/coverLogo.jpg";
 import VehicleForm from "../components/VehicleForm";
 import StatusMessage from "../components/StatusMessage";
+import ManualForm from "../components/ManualForm";
 
 function Home({
   searchTerm,
@@ -36,7 +37,10 @@ function Home({
   confirmDeletingVehicle,
   vehicleFormBlocked,
   formSuccessMessage,
-  setFormSuccessMessage
+  setFormSuccessMessage,
+  addManual,
+  isSavingManual,
+  manualSuccess,
 }) {
 
   return (
@@ -185,6 +189,22 @@ function Home({
           ) : (
             <p>No manuals currently available.</p>
           )}
+          <StatusMessage message={manualSuccess} />
+
+          {!manualsLoading &&
+            !manualsError &&
+            !editingVehicle &&
+            !deletingVehicle &&
+            !isSubmitting && (
+              <ManualForm
+                key={selectedVehicle.id}
+                selectedVehicle={selectedVehicle}
+                editingManual={null}
+                onSaveManual={addManual}
+                isSaving={isSavingManual}
+                onCancel={() => setSelectedVehicle(null)}
+              />
+            )}
         </section>
       )}
 

@@ -7,6 +7,7 @@ import About from "./pages/About";
 import Footer from "./components/Footer";
 import AddVehicle from "./pages/AddVehicle";
 
+
 function App() {
   const [vehicles, setVehicles] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -26,17 +27,22 @@ function App() {
   const [manualsLoading, setManualsLoading] = useState(false);
   const [manualsError, setManualsError] = useState("");
   const [formSuccessMessage, setFormSuccessMessage] = useState("");
+  const [isSavingManual, setIsSavingManual] = useState(false);
+  const [manualSuccess, setManualSuccess] = useState("");
 
   // Determine whether vehicle deletion is unavailable
   const deletionDisabled =
     isSubmitting ||
     isDeleting ||
+    isSavingManual ||
     Boolean(editingVehicle) ||
     Boolean(deletingVehicle);
 
   // Prevent creation and editing while deletion is pending
   const vehicleFormBlocked =
-    isDeleting || Boolean(deletingVehicle);
+    isDeleting ||
+    isSavingManual ||
+    Boolean(deletingVehicle);
 
   // Retrieve vehicles from the Spring Boot API
   useEffect(() => {
@@ -157,13 +163,14 @@ function App() {
 
   // Select a vehicle and prepare its manual state
   function selectVehicle(vehicle) {
-    if (selectedVehicle?.id === vehicle?.id) {
+    if (isSavingManual || selectedVehicle?.id === vehicle?.id) {
       return;
     }
 
     setSelectedVehicle(vehicle);
     setManuals([]);
     setManualsError("");
+    setManualSuccess("");
     setManualsLoading(Boolean(vehicle));
   }
 
@@ -176,6 +183,48 @@ function App() {
     if (!alreadyFavorite) {
       setFavorites([...favorites, vehicle]);
     }
+  }
+
+  // Create a new manual using the Spring Boot API
+  function addManual(newManual) {
+    setManualSuccess("");
+    setIsSavingManual(true);
+
+    return fetch("http://localhost:8080/api/manuals", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(newManual)
+    })
+      .then((response) => {
+        if (response.status === 409) {
+          throw new Error("This manual already exists.");
+        }
+
+        if (response.status === 404) {
+          throw new Error("Vehicle not found.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to add manual.");
+        }
+
+        return response.json();
+      })
+      .then((savedManual) => {
+        setManuals((previousManuals) => [
+          ...previousManuals,
+          savedManual
+        ]);
+
+        setManualSuccess("Manual added successfully!");
+
+        return savedManual;
+      })
+      .finally(() => {
+        setIsSavingManual(false);
+      });
   }
 
   // Create a new vehicle using the Spring Boot API
@@ -422,6 +471,9 @@ function App() {
               vehicleFormBlocked={vehicleFormBlocked}
               formSuccessMessage={formSuccessMessage}
               setFormSuccessMessage={setFormSuccessMessage}
+              addManual={addManual}
+              isSavingManual={isSavingManual}
+              manualSuccess={manualSuccess}
             />
           }
         />

@@ -85,6 +85,7 @@ button:hover {
 
 .favorite-card button {
   margin-right: 8px;
+  margin-bottom: 8px;
 }
 
 .vehicle-grid {
@@ -109,9 +110,11 @@ button:hover {
 
 .vehicle-card button {
   margin-right: 8px;
+  margin-bottom: 8px;
 }
 
 @media (max-width: 900px) {
+
   .vehicle-grid,
   .favorites-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -119,6 +122,7 @@ button:hover {
 }
 
 @media (max-width: 600px) {
+
   .vehicle-grid,
   .favorites-grid {
     grid-template-columns: 1fr;

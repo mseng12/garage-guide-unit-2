@@ -20,7 +20,6 @@ function Home({
   manualsLoading,
   manualsError,
   addToFavorites,
-  addVehicle,
   editingVehicle,
   startEditingVehicle,
   cancelEditingVehicle,
@@ -52,20 +51,23 @@ function Home({
         className="cover-logo"
       />
 
-      <VehicleForm
-        key={editingVehicle ? editingVehicle.id : "add"}
-        onAddVehicle={addVehicle}
-        vehiclesLoading={vehiclesLoading}
-        vehiclesError={vehiclesError}
-        editingVehicle={editingVehicle}
-        onUpdateVehicle={updateVehicle}
-        onCancelEdit={cancelEditingVehicle}
-        isSubmitting={isSubmitting}
-        setIsSubmitting={setIsSubmitting}
-        vehicleFormBlocked={vehicleFormBlocked}
-        successMessage={formSuccessMessage}
-        setSuccessMessage={setFormSuccessMessage}
-      />
+      {editingVehicle ? (
+        <VehicleForm
+          key={editingVehicle.id}
+          vehiclesLoading={vehiclesLoading}
+          vehiclesError={vehiclesError}
+          editingVehicle={editingVehicle}
+          onUpdateVehicle={updateVehicle}
+          onCancelEdit={cancelEditingVehicle}
+          isSubmitting={isSubmitting}
+          setIsSubmitting={setIsSubmitting}
+          vehicleFormBlocked={vehicleFormBlocked}
+          successMessage={formSuccessMessage}
+          setSuccessMessage={setFormSuccessMessage}
+        />
+      ) : (
+        <StatusMessage message={formSuccessMessage} />
+      )}
 
       <StatusMessage
         message={deleteError}
@@ -73,7 +75,6 @@ function Home({
       />
 
       <StatusMessage message={deleteSuccess} />
-
       {deletingVehicle && (
         <section className="delete-confirmation">
           <h2>Confirm Vehicle Deletion</h2>

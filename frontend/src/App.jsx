@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import Favorites from "./pages/Favorites";
 import About from "./pages/About";
 import Footer from "./components/Footer";
+import AddVehicle from "./pages/AddVehicle";
 
 function App() {
   const [vehicles, setVehicles] = useState([]);
@@ -404,7 +405,6 @@ function App() {
               manualsLoading={Boolean(selectedVehicle) && manualsLoading}
               manualsError={selectedVehicle ? manualsError : ""}
               addToFavorites={addToFavorites}
-              addVehicle={addVehicle}
               editingVehicle={editingVehicle}
               startEditingVehicle={startEditingVehicle}
               cancelEditingVehicle={cancelEditingVehicle}
@@ -419,6 +419,23 @@ function App() {
               cancelDeletingVehicle={cancelDeletingVehicle}
               deletionDisabled={deletionDisabled}
               confirmDeletingVehicle={confirmDeletingVehicle}
+              vehicleFormBlocked={vehicleFormBlocked}
+              formSuccessMessage={formSuccessMessage}
+              setFormSuccessMessage={setFormSuccessMessage}
+            />
+          }
+        />
+
+        <Route
+          path="/add-vehicle"
+          element={
+            <AddVehicle
+              addVehicle={addVehicle}
+              vehiclesLoading={vehiclesLoading}
+              vehiclesError={vehiclesError}
+              editingVehicle={editingVehicle}
+              isSubmitting={isSubmitting}
+              setIsSubmitting={setIsSubmitting}
               vehicleFormBlocked={vehicleFormBlocked}
               formSuccessMessage={formSuccessMessage}
               setFormSuccessMessage={setFormSuccessMessage}

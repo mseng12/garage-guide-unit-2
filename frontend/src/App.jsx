@@ -29,12 +29,17 @@ function App() {
   const [formSuccessMessage, setFormSuccessMessage] = useState("");
   const [isSavingManual, setIsSavingManual] = useState(false);
   const [manualSuccess, setManualSuccess] = useState("");
+  const [editingManual, setEditingManual] = useState(null);
+  const [deletingManual, setDeletingManual] = useState(null);
+  const [manualError, setManualError] = useState("");
 
   // Determine whether vehicle deletion is unavailable
   const deletionDisabled =
     isSubmitting ||
     isDeleting ||
     isSavingManual ||
+    Boolean(editingManual) ||
+    Boolean(deletingManual) ||
     Boolean(editingVehicle) ||
     Boolean(deletingVehicle);
 
@@ -42,6 +47,8 @@ function App() {
   const vehicleFormBlocked =
     isDeleting ||
     isSavingManual ||
+    Boolean(editingManual) ||
+    Boolean(deletingManual) ||
     Boolean(deletingVehicle);
 
   // Retrieve vehicles from the Spring Boot API
@@ -167,10 +174,14 @@ function App() {
       return;
     }
 
+    setEditingManual(null);
+    setDeletingManual(null);
+    setManualError("");
+    setManualSuccess("");
+
     setSelectedVehicle(vehicle);
     setManuals([]);
     setManualsError("");
-    setManualSuccess("");
     setManualsLoading(Boolean(vehicle));
   }
 
@@ -221,6 +232,123 @@ function App() {
         setManualSuccess("Manual added successfully!");
 
         return savedManual;
+      })
+      .finally(() => {
+        setIsSavingManual(false);
+      });
+  }
+
+  // Select a manual for editing
+  function startEditingManual(manual) {
+    setManualError("");
+    setManualSuccess("");
+    setEditingManual(manual);
+  }
+
+  // Cancel manual editing
+  function cancelEditingManual() {
+    setEditingManual(null);
+    setManualError("");
+    setManualSuccess("");
+  }
+
+  // Update an existing manual
+  function updateManual(updatedManual) {
+    setManualSuccess("");
+    setIsSavingManual(true);
+
+    return fetch(
+      `http://localhost:8080/api/manuals/${editingManual.id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(updatedManual)
+      }
+    )
+      .then((response) => {
+        if (response.status === 409) {
+          throw new Error("This manual already exists.");
+        }
+
+        if (response.status === 404) {
+          throw new Error("Manual or vehicle not found.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to update manual.");
+        }
+
+        return response.json();
+      })
+      .then((savedManual) => {
+        setManuals((previousManuals) =>
+          previousManuals.map((manual) =>
+            manual.id === savedManual.id
+              ? savedManual
+              : manual
+          )
+        );
+
+        setEditingManual(null);
+        setManualSuccess("Manual updated successfully!");
+      })
+      .finally(() => {
+        setIsSavingManual(false);
+      });
+  }
+
+  // Select a manual for deletion
+  function startDeletingManual(manual) {
+    setManualError("");
+    setManualSuccess("");
+    setDeletingManual(manual);
+  }
+
+  // Cancel manual deletion
+  function cancelDeletingManual() {
+    setDeletingManual(null);
+    setManualError("");
+  }
+
+  // Confirm and delete the selected manual
+  function confirmDeletingManual() {
+    if (!deletingManual || isSavingManual) {
+      return;
+    }
+
+    setManualError("");
+    setManualSuccess("");
+    setIsSavingManual(true);
+
+    fetch(
+      `http://localhost:8080/api/manuals/${deletingManual.id}`,
+      {
+        method: "DELETE"
+      }
+    )
+      .then((response) => {
+        if (response.status === 404) {
+          throw new Error("Manual not found.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to delete manual.");
+        }
+      })
+      .then(() => {
+        setManuals((previousManuals) =>
+          previousManuals.filter(
+            (manual) => manual.id !== deletingManual.id
+          )
+        );
+
+        setDeletingManual(null);
+        setManualSuccess("Manual deleted successfully!");
+      })
+      .catch((error) => {
+        setManualError(error.message);
       })
       .finally(() => {
         setIsSavingManual(false);
@@ -474,6 +602,15 @@ function App() {
               addManual={addManual}
               isSavingManual={isSavingManual}
               manualSuccess={manualSuccess}
+              editingManual={editingManual}
+              deletingManual={deletingManual}
+              manualError={manualError}
+              startEditingManual={startEditingManual}
+              cancelEditingManual={cancelEditingManual}
+              updateManual={updateManual}
+              startDeletingManual={startDeletingManual}
+              cancelDeletingManual={cancelDeletingManual}
+              confirmDeletingManual={confirmDeletingManual}
             />
           }
         />

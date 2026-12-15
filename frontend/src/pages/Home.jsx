@@ -3,6 +3,7 @@ import coverLogo from "../assets/coverLogo.jpg";
 import VehicleForm from "../components/VehicleForm";
 import StatusMessage from "../components/StatusMessage";
 import ManualForm from "../components/ManualForm";
+import ActionButton from "../components/ActionButton";
 
 function Home({
   searchTerm,
@@ -41,6 +42,15 @@ function Home({
   addManual,
   isSavingManual,
   manualSuccess,
+  editingManual,
+  deletingManual,
+  manualError,
+  startEditingManual,
+  cancelEditingManual,
+  updateManual,
+  startDeletingManual,
+  cancelDeletingManual,
+  confirmDeletingManual,
 }) {
 
   return (
@@ -163,7 +173,9 @@ function Home({
           <h2>Selected Vehicle</h2>
 
           <p>
-            {selectedVehicle.year} {selectedVehicle.make} {selectedVehicle.model}
+            {selectedVehicle.year}{" "}
+            {selectedVehicle.make}{" "}
+            {selectedVehicle.model}
           </p>
 
           <p>{selectedVehicle.type}</p>
@@ -173,41 +185,112 @@ function Home({
           {manualsLoading ? (
             <p>Loading manuals...</p>
           ) : manualsError ? (
-            <p role="alert">{manualsError}</p>
+            <StatusMessage
+              message={manualsError}
+              type="error"
+            />
           ) : manuals.length > 0 ? (
             manuals.map((manual) => (
-              <p key={manual.id}>
-                <a
-                  href={manual.url}
-                  target="_blank"
-                  rel="noreferrer"
+              <div key={manual.id}>
+                <p>
+                  <a
+                    href={manual.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {manual.manualType}
+                  </a>
+                </p>
+
+                <ActionButton
+                  onClick={() => startEditingManual(manual)}
+                  disabled={
+                    isSavingManual ||
+                    isSubmitting ||
+                    Boolean(editingVehicle) ||
+                    Boolean(deletingVehicle) ||
+                    Boolean(deletingManual)
+                  }
                 >
-                  {manual.manualType}
-                </a>
-              </p>
+                  Edit Manual
+                </ActionButton>
+
+                {" "}
+
+                <ActionButton
+                  onClick={() => startDeletingManual(manual)}
+                  disabled={
+                    isSavingManual ||
+                    isSubmitting ||
+                    Boolean(editingVehicle) ||
+                    Boolean(deletingVehicle) ||
+                    Boolean(editingManual) ||
+                    Boolean(deletingManual)
+                  }
+                >
+                  Delete Manual
+                </ActionButton>
+              </div>
             ))
           ) : (
             <p>No manuals currently available.</p>
           )}
+
           <StatusMessage message={manualSuccess} />
+          <StatusMessage message={manualError} type="error" />
+
+          {deletingManual && (
+            <section>
+              <h3>Confirm Manual Deletion</h3>
+
+              <p>
+                Are you sure you want to delete the{" "}
+                {deletingManual.manualType}?
+              </p>
+
+              <ActionButton
+                onClick={confirmDeletingManual}
+                disabled={isSavingManual}
+              >
+                Confirm Delete
+              </ActionButton>
+
+              {" "}
+
+              <ActionButton
+                onClick={cancelDeletingManual}
+                disabled={isSavingManual}
+              >
+                Cancel
+              </ActionButton>
+            </section>
+          )}
 
           {!manualsLoading &&
             !manualsError &&
             !editingVehicle &&
             !deletingVehicle &&
+            !deletingManual &&
             !isSubmitting && (
               <ManualForm
-                key={selectedVehicle.id}
+                key={
+                  editingManual
+                    ? `edit-${editingManual.id}`
+                    : `add-${selectedVehicle.id}`
+                }
                 selectedVehicle={selectedVehicle}
-                editingManual={null}
-                onSaveManual={addManual}
+                editingManual={editingManual}
+                onSaveManual={
+                  editingManual
+                    ? updateManual
+                    : addManual
+                }
                 isSaving={isSavingManual}
-                onCancel={() => setSelectedVehicle(null)}
+                onCancel={cancelEditingManual}
               />
             )}
         </section>
       )}
-
       {vehiclesLoading ? (
         <p>Loading vehicles...</p>
       ) : vehiclesError ? (

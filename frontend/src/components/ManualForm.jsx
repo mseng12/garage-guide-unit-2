@@ -108,12 +108,15 @@ function ManualForm({
                             : "Add Manual"}
                 </ActionButton>
 
-                <ActionButton
-                    onClick={onCancel}
-                    disabled={isSaving}
-                >
-                    Cancel
-                </ActionButton>
+                {editingManual && (
+                    <ActionButton
+                        type="button"
+                        onClick={onCancel}
+                        disabled={isSaving}
+                    >
+                        Cancel
+                    </ActionButton>
+                )}
             </form>
         </section>
     );

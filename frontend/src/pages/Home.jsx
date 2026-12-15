@@ -35,6 +35,8 @@ function Home({
   deletionDisabled,
   confirmDeletingVehicle,
   vehicleFormBlocked,
+  formSuccessMessage,
+  setFormSuccessMessage
 }) {
 
   return (
@@ -60,6 +62,8 @@ function Home({
         isSubmitting={isSubmitting}
         setIsSubmitting={setIsSubmitting}
         vehicleFormBlocked={vehicleFormBlocked}
+        successMessage={formSuccessMessage}
+        setSuccessMessage={setFormSuccessMessage}
       />
 
       {deleteError && (

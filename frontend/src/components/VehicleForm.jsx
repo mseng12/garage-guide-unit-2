@@ -68,7 +68,7 @@ function VehicleForm({
             : onAddVehicle(newVehicle);
 
         request
-            .then((savedVehicle) => {
+            .then(() => {
                 setSuccessMessage(
                     isEditing
                         ? "Vehicle updated successfully!"
@@ -84,7 +84,7 @@ function VehicleForm({
                     setType("Car");
                 }
 
-                console.log("Saved vehicle:", savedVehicle);
+
             })
             .catch((error) => {
                 setFormError(error.message);

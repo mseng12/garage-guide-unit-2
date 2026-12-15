@@ -24,6 +24,7 @@ function App() {
   const [vehiclesError, setVehiclesError] = useState("");
   const [manualsLoading, setManualsLoading] = useState(false);
   const [manualsError, setManualsError] = useState("");
+  const [formSuccessMessage, setFormSuccessMessage] = useState("");
 
   // Determine whether vehicle deletion is unavailable
   const deletionDisabled =
@@ -212,6 +213,7 @@ function App() {
       return;
     }
 
+    setFormSuccessMessage("");
     setEditingVehicle(vehicle);
   }
 
@@ -418,6 +420,8 @@ function App() {
               deletionDisabled={deletionDisabled}
               confirmDeletingVehicle={confirmDeletingVehicle}
               vehicleFormBlocked={vehicleFormBlocked}
+              formSuccessMessage={formSuccessMessage}
+              setFormSuccessMessage={setFormSuccessMessage}
             />
           }
         />
@@ -427,7 +431,7 @@ function App() {
           element={
             <Favorites
               favorites={favorites}
-              setSelectedVehicle={selectedVehicle}
+              setSelectedVehicle={selectVehicle}
               removeFromFavorites={removeFromFavorites}
             />
           }

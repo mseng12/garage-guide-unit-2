@@ -199,3 +199,51 @@ nav a {
 .contact-form button {
   width: fit-content;
 }
+
+.vehicle-form {
+  background-color: white;
+  border: 1px solid #d9e0e6;
+  border-radius: 8px;
+  padding: 24px;
+  max-width: 500px;
+  margin: 30px auto;
+  box-sizing: border-box;
+}
+
+.vehicle-form h2 {
+  text-align: center;
+  color: #1f3c5b;
+  margin-top: 0;
+}
+
+.vehicle-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vehicle-form label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.vehicle-form input,
+.vehicle-form select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.vehicle-form button {
+  width: 100%;
+}
+
+.vehicle-form button:disabled {
+  background-color: #a0aab4;
+  cursor: not-allowed;
+}
